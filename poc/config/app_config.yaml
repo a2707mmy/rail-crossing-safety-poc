@@ -1,0 +1,56 @@
+# PoC 推論系統配置
+#
+# 預設使用相對路徑. 重型 I/O (records, logs) 建議改為絕對路徑指向本機磁碟,
+# 避免雲端同步資料夾干擾即時運算.
+
+camera:
+  source: "https://example.com/your_cctv_stream"   # ← 改為您的 CCTV URL 或本地 mp4 路徑
+  fps_target: 30
+  camera_id: "camera_01"
+
+model:
+  weights: "../trainer/models/best_rail.pt"  # 預設讀取 trainer 端訓練產出 (相對路徑)
+  device: "cuda"                             # cuda | cuda:0 | cpu
+  conf_threshold: 0.25                       # 推論信心閾值; 偏低以提高 Recall
+  iou_threshold: 0.45                        # NMS IoU 閾值
+  imgsz: 640                                 # 必須與訓練 img_size 一致
+
+safety:
+  roi_path: "config/roi_config.json"         # draw_roi.py 產出 (執行前先標繪)
+  warning_threshold_seconds: 5.0             # 物件停留 ≥ N 秒判定為危險
+  cleanup_threshold_seconds: 3.0             # track_id 超過此秒數未更新 → 從狀態機刪除 (防 OOM)
+
+# 是否依「底盤中心點」判定 ROI 入侵
+# True (推薦): 用 bbox X 中央 + Y 最大值 (物件最靠近地面的位置)
+# False: 用 bbox 幾何中心
+use_chassis_point: true
+
+queue:
+  max_frames: 10                             # VideoReader -> 主迴圈的影像佇列上限
+
+recording:
+  enabled: true
+  pre_event_seconds: 5                       # 警報前保留秒數 (環狀緩衝大小)
+  post_event_seconds: 10                     # 警報後繼續錄秒數
+  output_dir: "records/clips"
+  codec: "mp4v"
+
+events:
+  enabled: true
+  db_path: "records/events.db"
+
+dashboard:
+  enabled: true
+  host: "127.0.0.1"
+  port: 8000
+  frame_jpeg_quality: 70                     # MJPEG 推流的 JPEG 壓縮品質
+
+logging:
+  level: "INFO"
+  file: "logs/app.log"
+  rotation_mb: 50
+  backup_count: 5
+
+display:
+  show_preview: true                         # cv2.imshow 即時顯示視窗
+  preview_width: 1280

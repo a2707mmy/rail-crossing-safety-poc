@@ -1,0 +1,39 @@
+name: rail_poc
+
+# 推論系統環境 (RailCrossing_PoC)
+# 與 rail_train 隔離以避免訓練用套件 (albumentations 等) 干擾推論
+# 同樣不引用 defaults, 避開 Anaconda 商業授權範圍
+channels:
+  - pytorch
+  - nvidia
+  - conda-forge
+  - nodefaults
+
+dependencies:
+  - python=3.10
+  - pip
+
+  # PyTorch + CUDA 12.1 (與 rail_train 一致, 確保 best_rail.pt 載入相容)
+  - pytorch::pytorch>=2.1
+  - pytorch::torchvision
+  - pytorch::pytorch-cuda=12.1
+
+  # 基本資料處理
+  - numpy
+  - pyyaml
+  - pydantic>=2.0
+  - psutil
+  - pillow
+
+  # 由 pip 安裝
+  # opencv: 因為 pytorch + conda-forge ffmpeg 衝突, 改走 pip
+  # lapx: ByteTrack 必要相依 (conda-forge 沒有對應套件)
+  # fastapi/uvicorn/websockets: Web Dashboard 用
+  - pip:
+      - ultralytics>=8.3.0      # 內建 opencv-python
+      - lapx>=0.5               # ByteTrack 線性指派求解器
+      - fastapi>=0.100.0
+      - uvicorn[standard]>=0.23.0
+      - websockets>=12.0
+      - python-multipart>=0.0.6
+      - jinja2>=3.1.0           # Web Dashboard 模板引擎

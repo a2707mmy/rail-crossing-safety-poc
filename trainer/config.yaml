@@ -1,0 +1,41 @@
+# Trainer 訓練配置
+#
+# 由 train_main.py 讀取, 各區段對應 DatasetPreparer / CustomTrainer 的初始化參數.
+#
+# 路徑說明:
+#   - 預設使用相對路徑 (相對於 trainer/ 目錄)
+#   - 建議將 data/ 與 runs/ 重導向至本機磁碟非雲端同步資料夾, 避免訓練期間的 I/O 干擾
+#   - 若資料量大 (> 5GB), 強烈建議使用絕對路徑指向本機 SSD
+
+dataset:
+  raw_dir: data/raw                            # 原始影像 + 標註存放處
+  processed_dir: data/processed                # YOLO 格式輸出 + 擴增影像
+  val_ratio: 0.2                               # 驗證集比例
+  seed: 42                                     # 切分隨機種子 (確保可重現)
+  annotation_format: auto                      # auto | yolo | voc | coco
+  augmentation_multiplier: 3                   # 每張訓練影像額外生成幾個擴增變體
+  skip_preparation_if_processed_exists: false  # true 則跳過 parse/convert/augment, 直接用既有 processed_dir
+
+trainer:
+  pretrained_weights: models/pretrained/yolov8m.pt   # 從 Ultralytics 官方下載
+  output_weights: models/best_rail.pt                # 訓練完成的最終權重
+  runs_dir: runs                                     # Ultralytics 訓練輸出根目錄
+  run_name: rail_train                               # runs/<run_name> 為實際存放處
+  epochs: 200
+  batch_size: 24                                     # RTX 3060 12GB + amp=True 可承載
+  img_size: 640
+  freeze_layers: 10                                  # 凍結 Backbone 前 N 層 (漸進式微調)
+  early_stopping_patience: 50
+  amp: true                                          # 混合精度訓練
+  device: cuda                                       # cuda | cuda:0 | cpu
+  workers: 4
+  lr0: 0.01
+  lrf: 0.01                                          # final_lr = lr0 * lrf (Cosine annealing 末端)
+  cos_lr: true
+  resume: false                                      # 中斷後續訓: 改為 true 並重跑 train_main.py
+  # 進階參數可在 extra 下覆蓋 (例: optimizer, momentum, weight_decay)
+  extra: {}
+
+logging:
+  level: INFO
+  file: runs/train.log                               # 同時輸出到此檔

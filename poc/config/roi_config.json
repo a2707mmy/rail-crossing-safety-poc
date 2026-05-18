@@ -1,0 +1,23 @@
+{
+  "vertices": [
+    [
+      125,
+      113
+    ],
+    [
+      3,
+      246
+    ],
+    [
+      637,
+      224
+    ],
+    [
+      456,
+      113
+    ]
+  ],
+  "frame_width": 704,
+  "frame_height": 480,
+  "source_label": "https://trafficvideo3.tainan.gov.tw/eecc9a70"
+}

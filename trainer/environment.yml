@@ -1,0 +1,40 @@
+name: rail_train
+
+# 不引用 defaults，避開 Anaconda 商業授權範圍
+# 詳見規劃文件 §3「環境限制」段落
+channels:
+  - pytorch
+  - nvidia
+  - conda-forge
+  - nodefaults
+
+dependencies:
+  - python=3.10
+  - pip
+
+  # PyTorch + CUDA 12.1 (PyTorch 官方建議的安裝方式)
+  # RTX 3060 12GB VRAM 已驗證足以執行 YOLOv8m 訓練
+  - pytorch::pytorch>=2.1
+  - pytorch::torchvision
+  - pytorch::pytorch-cuda=12.1
+
+  # 基本資料處理
+  # 注意: opencv 不在此 — pytorch channel 與 conda-forge 對 ffmpeg 版本衝突,
+  # 改由下方 pip 區段透過 ultralytics / albumentations 的依賴自動安裝 opencv-python
+  - numpy
+  - pandas
+  - matplotlib
+  - pillow
+  - tqdm
+
+  # 設定檔與資料模型 (Pydantic v2)
+  - pyyaml
+  - pydantic>=2.0
+
+  # 系統監控 (CustomTrainer 動態回報 GPU 溫度 / VRAM)
+  - psutil
+
+  # pip-only：conda-forge 缺或版本落後的套件
+  - pip:
+      - ultralytics>=8.3.0
+      - albumentations>=1.4.0
